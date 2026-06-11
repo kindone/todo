@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+# Runtime data — contains live credentials (WebAuthn) and user todos
+data/
+
+# One-off migration/fix scripts (reference machine-local paths)
+scripts/
+
+# Editor / OS
+.DS_Store
+*.local
