@@ -213,7 +213,12 @@ html, body, #root { height: 100%; background: var(--bg); color: var(--text); fon
   transition: opacity 0.15s, color 0.15s;
 }
 /* visibility is controlled inline when not applicable; opacity reveals on hover */
-.list-item:hover .list-del-btn { opacity: 1 }
+@media (hover: hover) {
+  .list-item:hover .list-del-btn { opacity: 1 }
+}
+@media (hover: none) {
+  .list-del-btn { opacity: 1 }
+}
 .list-del-btn:hover { color: var(--danger) }
 
 .list-name-input {
@@ -903,7 +908,12 @@ html, body, #root { height: 100%; background: var(--bg); color: var(--text); fon
   transition: opacity 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.list-item:hover .list-archive-btn { opacity: 1 }
+@media (hover: hover) {
+  .list-item:hover .list-archive-btn { opacity: 1 }
+}
+@media (hover: none) {
+  .list-archive-btn { opacity: 1 }
+}
 .list-archive-btn:hover { color: var(--accent) }
 
 /* ── Archived section ────────────────────────────────────────────────────── */
