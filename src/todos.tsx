@@ -614,6 +614,7 @@ export function TodosPage({ onSignOut }: TodosPageProps) {
     localStorage.setItem('todo-current-list', id)
     setSearchQuery('')
     setFocusedIdx(null)
+    setSidebarOpen(false)
   }
 
   const createList = useCallback((name: string) => {
