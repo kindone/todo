@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 
 # Runtime data — contains live credentials (WebAuthn) and user todos
