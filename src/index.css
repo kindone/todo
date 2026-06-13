@@ -335,6 +335,24 @@ html, body, #root { height: 100%; background: var(--bg); color: var(--text); fon
 }
 .settings-status.muted { color: var(--text-muted) }
 .settings-actions { display: flex; gap: 6px }
+.invite-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 16px 8px;
+}
+.invite-url {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 5px 8px;
+  outline: none;
+  cursor: text;
+  min-width: 0;
+}
 
 /* ── Main ─────────────────────────────────────────────────────────────────── */
 .main {

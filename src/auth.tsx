@@ -5,11 +5,12 @@ import {
 } from '@simplewebauthn/browser'
 
 interface AuthPageProps {
-  onAuth: () => void
+  onAuth:       () => void
+  inviteToken?: string
 }
 
-export function AuthPage({ onAuth }: AuthPageProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+export function AuthPage({ onAuth, inviteToken }: AuthPageProps) {
+  const [mode, setMode] = useState<'login' | 'register'>(inviteToken ? 'register' : 'login')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -48,7 +49,8 @@ export function AuthPage({ onAuth }: AuthPageProps) {
     setLoading(true)
     setError(null)
     try {
-      const opts = await fetch('/auth/register/begin').then(r => r.json())
+      const url  = inviteToken ? `/auth/register/begin?invite=${inviteToken}` : '/auth/register/begin'
+      const opts = await fetch(url).then(r => r.json())
       if (opts.error) {
         setError(opts.error)
         setLoading(false)
@@ -97,16 +99,20 @@ export function AuthPage({ onAuth }: AuthPageProps) {
         ) : (
           <>
             <p className="auth-hint">
-              {error?.includes('Must be logged in')
-                ? 'Log in on an existing device first, then come back here to add this one.'
-                : 'Create a passkey for this device'}
+              {inviteToken
+                ? 'You\'ve been invited — register a passkey for this device'
+                : error?.includes('Must be logged in')
+                  ? 'Log in on an existing device first, then come back here to add this one.'
+                  : 'Create a passkey for this device'}
             </p>
             <button className="btn-primary" onClick={handleRegister} disabled={loading}>
               {loading ? 'Waiting…' : 'Register passkey'}
             </button>
-            <button className="btn-ghost" onClick={() => { setMode('login'); setError(null) }}>
-              ← Sign in instead
-            </button>
+            {!inviteToken && (
+              <button className="btn-ghost" onClick={() => { setMode('login'); setError(null) }}>
+                ← Sign in instead
+              </button>
+            )}
           </>
         )}
 

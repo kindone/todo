@@ -55,6 +55,8 @@ export function TodosPage({ onSignOut }: TodosPageProps) {
   const [listPickerOpen,  setListPickerOpen]  = useState(false)
   const [prioPickerOpen,  setPrioPickerOpen]  = useState(false)
   const [schedPickerOpen, setSchedPickerOpen] = useState(false)
+  const [inviteUrl,       setInviteUrl]       = useState<string | null>(null)
+  const [inviteLoading,   setInviteLoading]   = useState(false)
 
   const ydocRef       = useRef<Y.Doc | null>(null)
   const ylistsRef     = useRef<Y.Array<Y.Map<unknown>> | null>(null)
@@ -729,6 +731,17 @@ export function TodosPage({ onSignOut }: TodosPageProps) {
     if (ok) setTimeout(triggerNotifCheck, 100)
   }, [triggerNotifCheck])
 
+  const generateInvite = useCallback(async () => {
+    setInviteLoading(true)
+    setInviteUrl(null)
+    try {
+      const { token } = await fetch('/auth/invite').then(r => r.json())
+      setInviteUrl(`${location.origin}/?invite=${token}`)
+    } finally {
+      setInviteLoading(false)
+    }
+  }, [])
+
   // ── Export / Import ───────────────────────────────────────────────────────
   const exportData = useCallback(() => {
     const ydoc = ydocRef.current; if (!ydoc) return
@@ -1038,6 +1051,20 @@ export function TodosPage({ onSignOut }: TodosPageProps) {
               if (f) { importData(f); e.target.value = '' }
             }}
           />
+          <div className="settings-row">
+            <span className="settings-label">Devices</span>
+            <button className="btn-ghost small" onClick={generateInvite} disabled={inviteLoading}>
+              {inviteLoading ? 'Generating…' : 'Add device'}
+            </button>
+          </div>
+          {inviteUrl && (
+            <div className="invite-row">
+              <input className="invite-url" readOnly value={inviteUrl} onClick={e => (e.target as HTMLInputElement).select()} />
+              <button className="btn-ghost small" onClick={() => { navigator.clipboard.writeText(inviteUrl); setInviteUrl(null) }}>
+                Copy &amp; close
+              </button>
+            </div>
+          )}
           <button className="btn-ghost danger" onClick={signOut}>Sign out</button>
         </div>
       )}

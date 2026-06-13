@@ -15,9 +15,12 @@ export const RP_ID = process.env.RP_ID ?? 'todo.steward.jradoo.com'
 export const ORIGIN = process.env.ORIGIN ?? `https://${RP_ID}`
 
 const SESSION_TTL_SEC = 30 * 24 * 60 * 60 // 30 days
+const INVITE_TTL_MS   = 15 * 60 * 1000     // 15 minutes
 
 // Short-lived challenge store (IP-keyed, in-memory is fine for single-user)
-const challenges = new Map<string, string>()
+const challenges   = new Map<string, string>()
+// One-time device registration tokens
+const inviteTokens = new Map<string, number>() // token → expiresAt
 
 // ── Cookie helpers ────────────────────────────────────────────────────────────
 
@@ -93,14 +96,29 @@ export function setupAuth(app: Express): void {
     res.json({ ok: true })
   })
 
+  // ── Generate invite link ────────────────────────────────────────────────────
+  app.get('/auth/invite', requireAuth, (_req, res) => {
+    const token     = randomBytes(24).toString('hex')
+    const expiresAt = Date.now() + INVITE_TTL_MS
+    inviteTokens.set(token, expiresAt)
+    setTimeout(() => inviteTokens.delete(token), INVITE_TTL_MS)
+    res.json({ token, expiresAt })
+  })
+
   // ── Register begin ──────────────────────────────────────────────────────────
   app.get('/auth/register/begin', rateLimit, async (req, res) => {
     const db = getDb()
     const existingCreds = db.prepare('SELECT id FROM credentials').all() as { id: string }[]
-    const sessionId = parseCookies(req.headers.cookie)['session']
+    const sessionId     = parseCookies(req.headers.cookie)['session']
+    const inviteToken   = req.query.invite as string | undefined
 
-    // Bootstrap: allow if no creds yet. After that, require an active session.
-    if (existingCreds.length > 0 && !isValidSession(sessionId)) {
+    // Valid invite token: consume it immediately (single-use)
+    const inviteExpiry  = inviteToken ? inviteTokens.get(inviteToken) : undefined
+    const hasValidInvite = !!inviteExpiry && inviteExpiry > Date.now()
+    if (hasValidInvite && inviteToken) inviteTokens.delete(inviteToken)
+
+    // Bootstrap: allow if no creds yet. After that, require session or invite.
+    if (existingCreds.length > 0 && !isValidSession(sessionId) && !hasValidInvite) {
       res.status(403).json({ error: 'Must be logged in on an existing device to register a new one' })
       return
     }
