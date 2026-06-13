@@ -735,8 +735,12 @@ export function TodosPage({ onSignOut }: TodosPageProps) {
     setInviteLoading(true)
     setInviteUrl(null)
     try {
-      const { token } = await fetch('/auth/invite').then(r => r.json())
-      setInviteUrl(`${location.origin}/?invite=${token}`)
+      const res  = await fetch('/auth/invite')
+      const data = await res.json()
+      if (!res.ok || !data.token) throw new Error(data.error ?? 'Failed to generate invite')
+      setInviteUrl(`${location.origin}/?invite=${data.token}`)
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Failed to generate invite')
     } finally {
       setInviteLoading(false)
     }
